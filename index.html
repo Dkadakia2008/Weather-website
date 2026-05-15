@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Weather App</title>
+
+  <!-- Modern Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Outfit',sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+
+      /* Two Color Gradient */
+      background:linear-gradient(135deg,#ff6a88,#6a5cff);
+
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* Floating Bubbles */
+
+    .bubble{
+      position:absolute;
+      bottom:-120px;
+      background:rgba(255,255,255,0.12);
+      border-radius:50%;
+      animation:float 18s infinite linear;
+    }
+
+    .bubble:nth-child(1){
+      width:100px;
+      height:100px;
+      left:10%;
+      animation-duration:12s;
+    }
+
+    .bubble:nth-child(2){
+      width:160px;
+      height:160px;
+      left:70%;
+      animation-duration:20s;
+    }
+
+    .bubble:nth-child(3){
+      width:70px;
+      height:70px;
+      left:40%;
+      animation-duration:10s;
+    }
+
+    .bubble:nth-child(4){
+      width:120px;
+      height:120px;
+      left:85%;
+      animation-duration:16s;
+    }
+
+    @keyframes float{
+      0%{
+        transform:translateY(0);
+      }
+
+      100%{
+        transform:translateY(-120vh);
+      }
+    }
+
+    .container{
+    width:320px;
+    padding:20px 20px 15px;
+    border-radius:28px;
+    background:rgba(255,255,255,0.14);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.2);
+    box-shadow:0 10px 40px rgba(0,0,0,0.2);
+    text-align:center;
+    color:white;
+    z-index:10;
+    }
+
+    @keyframes fadeIn{
+
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    h1{
+      font-size:38px;
+      font-weight:700;
+      margin-bottom:25px;
+      letter-spacing:1px;
+    }
+
+    .search-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:20px;
+    }
+
+    input{
+    width:100%;
+    padding:14px;
+    border:none;
+    outline:none;
+    border-radius:14px;
+    background:rgba(255,255,255,0.18);
+    color:white;
+    font-size:16px;
+    }
+
+    input::placeholder{
+      color:#eeeeee;
+    }
+
+    button{
+    padding:14px 16px;
+    border:none;
+    border-radius:14px;
+    background:white;
+    color:#6a5cff;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+    min-width:100px;
+}
+
+    button:hover{
+      transform:scale(1.07);
+    }
+
+    .weather-icon{
+      width:75px;
+      margin:auto;
+      display:none;
+    }
+
+    .temp{
+      font-size:44px;
+      font-weight:700;
+      margin-top:10px;
+    }
+
+    .city{
+      font-size:22px;
+      margin-top:5px;
+      font-weight:500;
+    }
+
+    .description{
+      margin-top:10px;
+      font-size:20px;
+      text-transform:capitalize;
+      opacity:0.9;
+    }
+
+    /* Weather Details */
+
+    .details{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:18px;
+}
+
+    .card{
+      background:rgba(255,255,255,0.15);
+      padding:10px;
+      border-radius:20px;
+      backdrop-filter:blur(10px);
+      transition:0.3s;
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+    }
+
+    .card h3{
+      font-size:16px;
+      margin-bottom:8px;
+      opacity:0.9;
+    }
+
+    .card p{
+      font-size:18px;
+      font-weight:600;
+    }
+
+    .error{
+      margin-top:18px;
+      color:#ffe8e8;
+      display:none;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating Bubbles -->
+
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <div class="container">
+
+    <h1>🌤 Weather</h1>
+
+    <div class="search-box">
+
+      <input
+        type="text"
+        id="cityInput"
+        placeholder="Enter city name"
+      >
+
+      <button onclick="getWeather()">
+        Search
+      </button>
+
+    </div>
+
+    <img src="" id="weatherIcon" class="weather-icon">
+
+    <div class="temp" id="temperature"></div>
+
+    <div class="city" id="cityName"></div>
+
+    <div class="description" id="description"></div>
+
+    <!-- Weather Details -->
+
+    <div class="details">
+
+      <div class="card">
+        <h3>Humidity</h3>
+        <p id="humidity">--</p>
+      </div>
+
+      <div class="card">
+        <h3>Wind</h3>
+        <p id="wind">--</p>
+      </div>
+
+      <div class="card">
+        <h3>Feels Like</h3>
+        <p id="feelsLike">--</p>
+      </div>
+
+      <div class="card">
+        <h3>Precipitation</h3>
+        <p id="precipitation">--</p>
+      </div>
+
+    </div>
+
+    <div class="error" id="error">
+      City not found!
+    </div>
+
+  </div>
+
+  <script>
+
+    async function getWeather(){
+
+      const city =
+      document.getElementById("cityInput").value;
+
+      const apiKey = "41d6dc86694b660b413f78555d64f2e1";
+
+      const url =
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try{
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        if(data.cod == "404"){
+
+          document.getElementById("error").style.display = "block";
+
+          return;
+        }
+
+        document.getElementById("error").style.display = "none";
+
+        document.getElementById("temperature").innerHTML =
+        Math.round(data.main.temp) + "°C";
+
+        document.getElementById("cityName").innerHTML =
+        data.name;
+
+        document.getElementById("description").innerHTML =
+        data.weather[0].description;
+
+        document.getElementById("humidity").innerHTML =
+        data.main.humidity + "%";
+
+        document.getElementById("wind").innerHTML =
+        data.wind.speed + " km/h";
+
+        document.getElementById("feelsLike").innerHTML =
+        Math.round(data.main.feels_like) + "°C";
+
+        /* Precipitation */
+
+        const precipitation =
+        data.rain ? data.rain["1h"] + " mm" : "0 mm";
+
+        document.getElementById("precipitation").innerHTML =
+        precipitation;
+
+        /* Weather Icon */
+
+        const icon = data.weather[0].icon;
+
+        document.getElementById("weatherIcon").src =
+        `https://openweathermap.org/img/wn/${icon}@4x.png`;
+
+        document.getElementById("weatherIcon").style.display = "block";
+
+      }
+
+      catch(error){
+
+        document.getElementById("error").style.display = "block";
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
